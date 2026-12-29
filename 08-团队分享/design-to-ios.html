@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从设计稿到 iOS 原生页面｜AI 辅助开发实践</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#192f46;font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header>div,footer{max-width:1000px;margin:auto;padding:0 5%}
+header{background:radial-gradient(circle at 93% 5%,#21596c,transparent 52%),#102942;color:white;padding:54px 0 42px}
+small,b{font-size:13px;font-weight:700;letter-spacing:1px;color:#007364}
+header small{color:#89e8d3}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.25;margin:22px 0}
+header p{max-width:660px;color:#d7e6f1;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px}
+a{color:#065f85;text-underline-offset:4px}
+nav a{color:white;text-decoration:none;border-bottom:2px solid #66d6bc;font-size:14px}
+section{margin:42px 0;scroll-margin:20px}
+h2{font-size:25px;line-height:1.4;margin-bottom:20px}
+h2 span{font:700 16px monospace;color:#007364;margin-right:12px}
+h3{font-size:19px;line-height:1.5;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article,.box{background:white;border:1px solid #dce4ea;border-radius:16px;padding:22px}
+article p:last-child,.box p:last-child{margin:0}
+aside{background:#e0f3ee;border-left:4px solid #008471;padding:14px 18px;margin-top:16px}
+ol,ul{margin:0;padding-left:1.4em}
+li+li{margin-top:10px}
+li::marker{color:#007364;font-weight:bold}
+.prompt{background:#102942;color:#f1f7ff;border-radius:16px;padding:24px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;user-select:all}
+button{background:#95eed6;color:#102942;border:0;border-radius:8px;padding:10px 16px;font:600 15px system-ui;cursor:pointer;margin-top:18px}
+label{display:block;padding:10px 0;cursor:pointer}
+label+label{border-top:1px solid #e2e8ee}
+input{accent-color:#007364;margin:0 10px 0 0;width:17px;height:17px;vertical-align:middle}
+footer{padding-bottom:40px;font-size:14px;color:#41596e}
+footer a{display:inline-block;margin-right:16px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:36px 0}section{margin:30px 0}article,.box,.prompt{padding:18px}h2{font-size:22px}}
+@media print{
+body{background:white;font-size:11pt}header,header p,header small,.prompt{color:black;background:white}
+header,section{margin:14px 0;padding:0}main,header>div,footer{padding:0}
+h1{font-size:26pt}h2{font-size:17pt;break-after:avoid}nav,button,.hint{display:none}
+article,.box,.prompt,aside{break-inside:avoid;padding:12px;border:1px solid #bbb}
+}
+</style>
+</head>
+<body>
+<header><div>
+<small>团队技术分享　/　AI 辅助开发实践</small>
+<h1>从设计稿到 iOS 原生页面</h1>
+<p>以腾讯 CoDesign 和蓝湖为例，看设计、产品和开发如何交接一个页面，让 Copilot 按现有工程规范实现，再用模拟器截图验收。</p>
+<nav><a href="#input">01 选择交付方式</a><a href="#steps">02 团队分工</a><a href="#example">03 开发指令</a><a href="#check">04 验收清单</a></nav>
+</div></header>
+<main>
+<section id="input">
+<h2><span>01</span>发一个链接就够了吗？</h2>
+<p>先让 AI 说出它实际看到的画板名称、一个关键控件的标注和可用切图。如果只能读到网页标题，就不要让它凭链接猜布局。第一次试用，建议先交付原图、关键标注和切图。</p>
+<div class="grid">
+<article><b>方案 A　适合立即试用</b><h3>腾讯 CoDesign：导出后交付</h3>
+<p>打开画板详情页，在标注模式下选中控件，记录字体、颜色、间距和画板基准宽度。</p>
+<p>在标注面板选择「页面切图」→ 勾选资源 → 选择格式和 iOS 平台 → 下载。把切图和各状态的完整效果图放在同一任务目录，告诉 Copilot 目录位置。</p></article>
+<article><b>方案 B　适合频繁交付</b><h3>蓝湖：评估 MCP 接入</h3>
+<p>MCP 是让 AI 调用外部工具的协议。团队可先用非敏感样稿验证第三方蓝湖连接器是否能读取指定画板、标注和切图。</p>
+<p>接入前审查权限、数据去向和凭据保存方式。未获批准或读取不全时，沿用方案 A 的文件交付方式。蓝湖连接器不能直接用于 CoDesign。</p></article>
+</div>
+<aside><strong>权限边界：</strong>能在浏览器里看到画板，不代表 AI 有权读取它。只通过团队批准的环境处理设计资料，不为方便而公开项目，不在聊天里发送密码、Cookie 或令牌。</aside>
+</section>
+<section id="steps">
+<h2><span>02</span>一次交接，四个步骤</h2>
+<div class="box"><ol>
+<li><strong>设计｜确定视觉基准。</strong>标明画板版本、基准宽度及单位，提供默认、加载、成功和失败状态。图标交付原始切图，别让开发从整页截图中裁剪。</li>
+<li><strong>产品｜补齐交互规则。</strong>说明页面入口、按钮何时可点、失败后如何重试，以及本次是否接入真实接口。静态设计稿无法回答这些问题。</li>
+<li><strong>开发｜约束 AI 的改动范围。</strong>指定参考页面、技术栈和允许修改的模块。让 AI 先查找已有组件和资源，确认缺失项，再实现页面。</li>
+<li><strong>设计与开发｜对照验收。</strong>用相同画板宽度、文案和状态截图。先看布局与安全区，再看文字换行、颜色和图标。标记差异，修正后重新截图。</li>
+</ol></div>
+<aside><strong>示例：</strong>若设计明确以 750 px 对应 375 pt，标注的 32 px 边距就是 16 pt。若面板已经显示 16 pt，直接使用，不要再除以 2。切图倍率也不能替代画板单位。</aside>
+</section>
+<section id="example">
+<h2><span>03</span>可直接复用的 Copilot 开发指令</h2>
+<p>以下用实名认证页举例。替换方括号里的内容，按本次需求调整状态和交互。</p>
+<div class="prompt">
+<pre id="text">请在现有 iOS 工程中实现实名认证页面。
+设计来源：[已授权的画板链接或本地资源目录]
+设计版本与基准宽度：[版本、宽度、单位]
+页面入口及参考页面：[入口、现有控制器]
+
+先列出实际可读取的画板、标注、切图和缺失项。若无法读取设计内容，请停止并说明需要补充的资料，不要猜测尺寸。
+
+使用 Objective-C + UIKit，沿用现有布局方式、导航和公共组件。复用已有图片，新增切图按工程规范导入资源目录。不要把整张效果图当成页面背景。
+
+本次只做 UI 和本地状态切换，不接真实接口。资料不全时禁用提交；提交中防止重复点击；失败时保留输入并允许重试。仅使用虚构测试数据。
+
+编译并在小屏和大屏模拟器上验证，对照设计稿检查默认、提交中、成功和失败状态。交付时列出改动文件、验证结果、剩余差异和未验证项。</pre>
+<button type="button" id="copy" hidden>复制开发指令</button>
+<span id="status" role="status"></span>
+</div>
+</section>
+<section id="check">
+<h2><span>04</span>交付前，逐项验收</h2>
+<div class="box">
+<label><input type="checkbox">截图对应同一设计版本、画板宽度和页面状态。</label>
+<label><input type="checkbox">核对关键边距、字号、字重、圆角与图标，没有拉伸或模糊。</label>
+<label><input type="checkbox">小屏、大屏及键盘弹出时，输入框和主要操作仍可访问。</label>
+<label><input type="checkbox">禁用、加载、防重复提交、失败重试和成功返回均符合约定。</label>
+<label><input type="checkbox">已编译并记录测试设备、系统版本、截图和未解决差异。</label>
+<label><input type="checkbox">分享材料不含真实身份信息、内部访问链接或登录凭据。</label>
+</div>
+</section>
+</main>
+<footer>
+<p><strong>延伸阅读</strong>　以下链接需要联网，第三方工具仅供评估。</p>
+<a href="https://codesign.qq.com/hc/design/inspection/">腾讯 CoDesign · 切图标注</a>
+<a href="https://codesign.qq.com/hc/axure/sharing/">腾讯 CoDesign · 分享权限</a>
+<a href="https://github.com/dsphper/lanhu-mcp">蓝湖 MCP · 第三方开源项目</a>
+<p class="hint">本页可离线阅读。使用浏览器「打印 → 存储为 PDF」即可分享静态版本。勾选状态仅供本次检查使用。</p>
+</footer>
+<script>
+const button = document.getElementById('copy');
+const text = document.getElementById('text');
+const statusLine = document.getElementById('status');
+button.hidden = false;
+button.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(text.textContent);
+    statusLine.textContent = ' 已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    statusLine.textContent = ' 浏览器未允许自动复制，请手动复制选中的文字。';
+  }
+};
+</script>
+</body>
+</html>
